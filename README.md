@@ -180,7 +180,8 @@ README and changes whenever they change.
 
 ## Tools
 
-The server offers 22 tools. Tools that take a slug get it from `search_gondi`
+The server offers 22 tools, and a 23rd, `list_trade_in_requests`, once trade-ins
+open on GONDI. Tools that take a slug get it from `search_gondi`
 rather than guessing it. Wallet tools take an address, a GONDI username or an ENS
 name. Chains are `ethereum`, `hyperliquid` and `robinhood`; currencies are
 `WETH`, `USDC`, `WHYPE`, `HUSDC`, `RWETH` and `USDG`. Your client shows each
@@ -239,6 +240,15 @@ creator royalty.
 | --- | --- |
 | `get_wallet_holdings` | What a wallet's NFTs are worth in ETH and USD, where it holds them, its most valuable collections, and what it owes as a borrower. |
 
+### Trade-ins
+
+| Tool | What it answers |
+| --- | --- |
+| `list_trade_in_requests` | Open trade-in requests, newest first: what each maker gives (NFTs plus an amount) for any one NFT of a collection, of chosen traits or of NFTs they picked, the amount the owner who fills it adds, the fee that owner pays GONDI, and when it expires. |
+
+The server lists `list_trade_in_requests` only once trade-ins open on GONDI;
+until then `tools/list` does not include it.
+
 ## Fees
 
 The tools answer GONDI's marketplace fees, as of November 2026:
@@ -283,6 +293,7 @@ The tools answer GONDI's marketplace fees, as of November 2026:
 - "Who are the top lenders this month and what do they earn?"
 - "What are my lending returns?"
 - "How does GONDI lending work and what are the risks?"
+- "Which trade-in requests are open on Pudgy Penguins?" (once trade-ins open)
 
 [`eval/questions.md`](eval/questions.md) has the list we check answers against,
 so you can reproduce them.
