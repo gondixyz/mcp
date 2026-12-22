@@ -230,7 +230,7 @@ creator royalty.
 | Tool | What it answers |
 | --- | --- |
 | `list_borrower_loans` | A borrower's open loans, counted and ranked: due dates, repayment due, and the renegotiation or market offers that could make them cheaper. |
-| `list_borrowing_opportunities` | The NFTs a wallet holds that are not in a loan, with the largest offer each can take today; NFTs sharing an offer come as one row, with how many it can fund. |
+| `list_borrowing_opportunities` | The NFTs a wallet holds that are not in a loan, with the best offer each can take today (most money for its cost); NFTs sharing an offer come as one row, with how many it can fund. |
 | `get_borrow_quote` | How much one NFT can borrow right now: its largest offer and its cheapest-APR offer. |
 | `get_buy_with_loan_quote` | What buying a listed NFT with a loan costs: the upfront payment, the loan's terms and repayment, and the fee. |
 
