@@ -1,6 +1,6 @@
 ---
 name: gondi
-description: Live NFT market and NFT lending data from GONDI, an NFT marketplace with peer-to-peer lending on Ethereum, Hyperliquid (HyperEVM) and Robinhood Chain. Use when the user asks for a collection's floor price or top bid, one NFT's listing, top bid, last sale or estimated value, the cheapest NFTs for sale, recent sales, floor history, top or trending collections, GONDI's fees against OpenSea, what a wallet's NFTs are worth, how much an NFT can borrow, what buying with a loan costs, a borrower's open loans, loan offers and lending APRs, or the top lenders and their returns. Read-only. It calls the hosted GONDI MCP server at https://api.gondi.xyz/mcp with no API key and no wallet, and never signs or sends a transaction.
+description: Live NFT market and NFT lending data from GONDI, an NFT marketplace with peer-to-peer lending on Ethereum, Hyperliquid (HyperEVM) and Robinhood Chain. Use when the user asks for a collection's floor price or top bid, one NFT's listing, top bid, last sale or estimated value, the cheapest NFTs for sale, recent sales, floor history, top or trending collections, GONDI's fees against OpenSea, what a wallet's NFTs are worth, how much an NFT can borrow, what buying with a loan costs, a borrower's open loans, loan offers and lending APRs, the top lenders and their returns, or open trade requests. Read-only. It calls the hosted GONDI MCP server at https://api.gondi.xyz/mcp with no API key and no wallet, and never signs or sends a transaction.
 license: MIT
 compatibility: Requires network access to https://api.gondi.xyz. Uses the agent's MCP client when it has one, otherwise curl.
 metadata:
@@ -23,7 +23,8 @@ sell, list and bid on NFTs, and borrow or lend against them.
 
 This skill answers questions about that market with live data from the hosted
 GONDI MCP server: prices, bids, listings, sales, fees, wallets, loans, loan
-offers and lenders. The server has 22 tools, all of them read-only.
+offers, lenders and trade requests. The server has 23 tools, all of them
+read-only.
 
 | | |
 | --- | --- |
@@ -189,8 +190,8 @@ out unless the user asks for more or fewer rows.
 | Tool | Arguments | Answers |
 | --- | --- | --- |
 | `list_borrower_loans` | **`wallet`**, `expiring_within_days`, `sort_by` (`DUE_DATE`, `REFINANCE_SAVING`; default `DUE_DATE`), `limit` (1 to 25, default 10), `offset` (the previous answer's `next_offset`) | A borrower's open loans: due dates, repayment due, and the renegotiation or market offers that could make them cheaper, with a summary over every matching loan. A loan names its NFT by `collection_slug` and `token_id`; `get_nft_market` answers that NFT's `contract_address` and `chain`. |
-| `list_borrowing_opportunities` | **`wallet`**, `currency`, `sort_by` (`PRINCIPAL`, `APR`; default `PRINCIPAL`), `limit` (1 to 25, default 10) | The NFTs a wallet holds outside a loan, with the largest offer each can take today. NFTs sharing an offer come as one row with `fundable_count`, how many of them it can fund. |
-| `get_borrow_quote` | **`collection_slug`**, **`token_id`**, `currency` | How much one NFT can borrow now: its largest offer and its cheapest-APR offer. |
+| `list_borrowing_opportunities` | **`wallet`**, `currency`, `sort_by` (`PRINCIPAL`, `APR`; default `PRINCIPAL`), `limit` (1 to 25, default 10) | The NFTs a wallet holds outside a loan, leaving out those whose trading GONDI paused, with the best offer each can take today (most money for its cost). NFTs sharing an offer come as one row with `fundable_count`, how many of them it can fund. |
+| `get_borrow_quote` | **`collection_slug`**, **`token_id`**, `currency` | How much one NFT can borrow now: its largest offer and its cheapest-APR offer. `unavailable_reason` says why when GONDI lets no loan start on it, such as when its trading is paused. |
 | `get_buy_with_loan_quote` | **`collection_slug`**, **`token_id`** | What buying a listed NFT with a loan costs: upfront payment, the loan's terms and repayment, and the fee. `unavailable_reason` says why when there is no quote. |
 
 ### Wallet
@@ -198,6 +199,16 @@ out unless the user asks for more or fewer rows.
 | Tool | Arguments | Answers |
 | --- | --- | --- |
 | `get_wallet_holdings` | **`wallet`**, `limit` (collections, 1 to 25, default 10) | What a wallet's NFTs are worth in ETH and USD, where it holds them, its most valuable collections, and what it owes as a borrower. |
+
+### Trades
+
+| Tool | Arguments | Answers |
+| --- | --- | --- |
+| `list_trade_in_requests` | `collection_slug` (only requests wanting this collection), `wallet` (only this maker's requests), `limit` (1 to 25, default 10) | Open trade requests, newest first, and `total_count` over every match. Each says what the maker gives (`gives`: NFTs and an amount), what it wants (`wants`: the collection, its traits, how many NFTs were picked or excluded, and the amount the owner who fills it adds), the `fee` that owner pays GONDI on top, and `expires_at`. `gondi_url` is the wanted collection's page. |
+
+A trade request is a maker's offer of their NFTs, plus an amount, for any one
+NFT of a collection: any of its NFTs, those with the traits in `wants`, or one
+of the NFTs they picked, never one they excluded.
 
 `chain` is one of `ethereum`, `hyperliquid`, `robinhood`. `currency` is one of
 `WETH`, `USDC`, `WHYPE`, `HUSDC`, `RWETH`, `USDG`, and implies its chain.
@@ -290,6 +301,13 @@ For "which loans should I renegotiate", call `list_borrower_loans` with
 {"name": "list_lender_loans", "arguments": {"wallet": "vitalik.eth"}}
 ```
 
+**Open trade requests on a collection, or one maker's:**
+
+```json
+{"name": "list_trade_in_requests", "arguments": {"collection_slug": "pudgypenguins"}}
+{"name": "list_trade_in_requests", "arguments": {"wallet": "vitalik.eth"}}
+```
+
 Call `get_lending_guide` before explaining how lending works, and
 `get_supported_markets` for the loan contract, currencies and durations of each
 chain. `get_lending_market_overview` answers the size of the whole market.
@@ -318,6 +336,7 @@ chain. `get_lending_market_overview` answers the size of the whole market.
 - "Who are the top lenders this month and what do they earn?"
 - "What are my lending returns?"
 - "How does GONDI lending work and what are the risks?"
+- "Which trade requests are open on Pudgy Penguins?"
 
 When the user says "my" wallet or loans and has not given one, ask for an
 address, a GONDI username or an ENS name.
