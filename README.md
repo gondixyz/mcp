@@ -180,7 +180,7 @@ README and changes whenever they change.
 
 ## Tools
 
-The server offers 22 tools. Tools that take a slug get it from `search_gondi`
+The server offers 23 tools. Tools that take a slug get it from `search_gondi`
 rather than guessing it. Wallet tools take an address, a GONDI username or an ENS
 name. Chains are `ethereum`, `hyperliquid` and `robinhood`; currencies are
 `WETH`, `USDC`, `WHYPE`, `HUSDC`, `RWETH` and `USDG`. Your client shows each
@@ -229,8 +229,8 @@ creator royalty.
 | Tool | What it answers |
 | --- | --- |
 | `list_borrower_loans` | A borrower's open loans, counted and ranked: due dates, repayment due, and the renegotiation or market offers that could make them cheaper. |
-| `list_borrowing_opportunities` | The NFTs a wallet holds that are not in a loan, with the largest offer each can take today; NFTs sharing an offer come as one row, with how many it can fund. |
-| `get_borrow_quote` | How much one NFT can borrow right now: its largest offer and its cheapest-APR offer. |
+| `list_borrowing_opportunities` | The NFTs a wallet holds that are not in a loan or paused from trading by GONDI, with the best offer each can take today (most money for its cost); NFTs sharing an offer come as one row, with how many it can fund. |
+| `get_borrow_quote` | How much one NFT can borrow right now: its largest offer and its cheapest-APR offer, or why it cannot when GONDI paused its trading. |
 | `get_buy_with_loan_quote` | What buying a listed NFT with a loan costs: the upfront payment, the loan's terms and repayment, and the fee. |
 
 ### Wallet
@@ -238,6 +238,12 @@ creator royalty.
 | Tool | What it answers |
 | --- | --- |
 | `get_wallet_holdings` | What a wallet's NFTs are worth in ETH and USD, where it holds them, its most valuable collections, and what it owes as a borrower. |
+
+### Trades
+
+| Tool | What it answers |
+| --- | --- |
+| `list_trade_in_requests` | Open trade requests, newest first: what each maker gives (NFTs plus an amount) for any one NFT of a collection, of chosen traits or of NFTs they picked, the amount the owner who fills it adds, the fee that owner pays GONDI, and when it expires. |
 
 ## Fees
 
@@ -283,6 +289,7 @@ The tools answer GONDI's marketplace fees, as of November 2026:
 - "Who are the top lenders this month and what do they earn?"
 - "What are my lending returns?"
 - "How does GONDI lending work and what are the risks?"
+- "Which trade requests are open on Pudgy Penguins?"
 
 [`eval/questions.md`](eval/questions.md) has the list we check answers against,
 so you can reproduce them.
