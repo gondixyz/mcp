@@ -190,7 +190,7 @@ out unless the user asks for more or fewer rows.
 | Tool | Arguments | Answers |
 | --- | --- | --- |
 | `list_borrower_loans` | **`wallet`**, `expiring_within_days`, `sort_by` (`DUE_DATE`, `REFINANCE_SAVING`; default `DUE_DATE`), `limit` (1 to 25, default 10), `offset` (the previous answer's `next_offset`) | A borrower's open loans: due dates, repayment due, and the renegotiation or market offers that could make them cheaper, with a summary over every matching loan. A loan names its NFT by `collection_slug` and `token_id`; `get_nft_market` answers that NFT's `contract_address` and `chain`. |
-| `list_borrowing_opportunities` | **`wallet`**, `currency`, `sort_by` (`PRINCIPAL`, `APR`; default `PRINCIPAL`), `limit` (1 to 25, default 10) | The NFTs a wallet holds outside a loan, with the best offer each can take today (most money for its cost). NFTs sharing an offer come as one row with `fundable_count`, how many of them it can fund. |
+| `list_borrowing_opportunities` | **`wallet`**, `currency`, `sort_by` (`PRINCIPAL`, `APR`; default `PRINCIPAL`), `limit` (1 to 25, default 10) | The NFTs a wallet holds outside a loan, leaving out those whose trading GONDI paused, with the best offer each can take today (most money for its cost). NFTs sharing an offer come as one row with `fundable_count`, how many of them it can fund. |
 | `get_borrow_quote` | **`collection_slug`**, **`token_id`**, `currency` | How much one NFT can borrow now: its largest offer and its cheapest-APR offer. |
 | `get_buy_with_loan_quote` | **`collection_slug`**, **`token_id`** | What buying a listed NFT with a loan costs: upfront payment, the loan's terms and repayment, and the fee. `unavailable_reason` says why when there is no quote. |
 
