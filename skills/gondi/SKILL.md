@@ -1,6 +1,6 @@
 ---
 name: gondi
-description: Live NFT market and NFT lending data from GONDI, an NFT marketplace with peer-to-peer lending on Ethereum, Hyperliquid (HyperEVM) and Robinhood Chain. Use when the user asks for a collection's floor price or top bid, one NFT's listing, top bid, last sale or estimated value, the cheapest NFTs for sale, recent sales, floor history, top or trending collections, GONDI's fees against OpenSea, what a wallet's NFTs are worth, how much an NFT can borrow, what buying with a loan costs, a borrower's open loans, loan offers and lending APRs, the top lenders and their returns, or open trade-in requests. Read-only. It calls the hosted GONDI MCP server at https://api.gondi.xyz/mcp with no API key and no wallet, and never signs or sends a transaction.
+description: Live NFT market and NFT lending data from GONDI, an NFT marketplace with peer-to-peer lending on Ethereum, Hyperliquid (HyperEVM) and Robinhood Chain. Use when the user asks for a collection's floor price or top bid, one NFT's listing, top bid, last sale or estimated value, the cheapest NFTs for sale, recent sales, floor history, top or trending collections, GONDI's fees against OpenSea, what a wallet's NFTs are worth, how much an NFT can borrow, what buying with a loan costs, a borrower's open loans, loan offers and lending APRs, the top lenders and their returns, or open trade requests. Read-only. It calls the hosted GONDI MCP server at https://api.gondi.xyz/mcp with no API key and no wallet, and never signs or sends a transaction.
 license: MIT
 compatibility: Requires network access to https://api.gondi.xyz. Uses the agent's MCP client when it has one, otherwise curl.
 metadata:
@@ -23,8 +23,8 @@ sell, list and bid on NFTs, and borrow or lend against them.
 
 This skill answers questions about that market with live data from the hosted
 GONDI MCP server: prices, bids, listings, sales, fees, wallets, loans, loan
-offers and lenders. The server has 22 tools, all of them read-only, and offers a
-23rd, `list_trade_in_requests`, once trade-ins open on GONDI.
+offers, lenders and trade requests. The server has 23 tools, all of them
+read-only.
 
 | | |
 | --- | --- |
@@ -200,17 +200,15 @@ out unless the user asks for more or fewer rows.
 | --- | --- | --- |
 | `get_wallet_holdings` | **`wallet`**, `limit` (collections, 1 to 25, default 10) | What a wallet's NFTs are worth in ETH and USD, where it holds them, its most valuable collections, and what it owes as a borrower. |
 
-### Trade-ins
+### Trades
 
 | Tool | Arguments | Answers |
 | --- | --- | --- |
-| `list_trade_in_requests` | `collection_slug` (only requests wanting this collection), `wallet` (only this maker's requests), `limit` (1 to 25, default 10) | Open trade-in requests, newest first, and `total_count` over every match. Each says what the maker gives (`gives`: NFTs and an amount), what it wants (`wants`: the collection, its traits, how many NFTs were picked or excluded, and the amount the owner who fills it adds), the `fee` that owner pays GONDI on top, and `expires_at`. `gondi_url` is the wanted collection's page. |
+| `list_trade_in_requests` | `collection_slug` (only requests wanting this collection), `wallet` (only this maker's requests), `limit` (1 to 25, default 10) | Open trade requests, newest first, and `total_count` over every match. Each says what the maker gives (`gives`: NFTs and an amount), what it wants (`wants`: the collection, its traits, how many NFTs were picked or excluded, and the amount the owner who fills it adds), the `fee` that owner pays GONDI on top, and `expires_at`. `gondi_url` is the wanted collection's page. |
 
-A trade-in request is a maker's offer of their NFTs, plus an amount, for any
-one NFT of a collection: any of its NFTs, those with the traits in `wants`, or
-one of the NFTs they picked, never one they excluded. The server lists
-`list_trade_in_requests` only once trade-ins open on GONDI; until then
-`tools/list` does not include it, so say trade-ins are not open yet.
+A trade request is a maker's offer of their NFTs, plus an amount, for any one
+NFT of a collection: any of its NFTs, those with the traits in `wants`, or one
+of the NFTs they picked, never one they excluded.
 
 `chain` is one of `ethereum`, `hyperliquid`, `robinhood`. `currency` is one of
 `WETH`, `USDC`, `WHYPE`, `HUSDC`, `RWETH`, `USDG`, and implies its chain.
@@ -303,7 +301,7 @@ For "which loans should I renegotiate", call `list_borrower_loans` with
 {"name": "list_lender_loans", "arguments": {"wallet": "vitalik.eth"}}
 ```
 
-**Open trade-in requests on a collection, or one maker's:**
+**Open trade requests on a collection, or one maker's:**
 
 ```json
 {"name": "list_trade_in_requests", "arguments": {"collection_slug": "pudgypenguins"}}
@@ -338,7 +336,7 @@ chain. `get_lending_market_overview` answers the size of the whole market.
 - "Who are the top lenders this month and what do they earn?"
 - "What are my lending returns?"
 - "How does GONDI lending work and what are the risks?"
-- "Which trade-in requests are open on Pudgy Penguins?"
+- "Which trade requests are open on Pudgy Penguins?"
 
 When the user says "my" wallet or loans and has not given one, ask for an
 address, a GONDI username or an ENS name.
